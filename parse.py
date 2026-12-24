@@ -11,6 +11,7 @@ from story.character_messanger import parsing_character_messanger
 from story.character_valentine import parsing_character_valentine
 from story.main_story import parsing_main_story
 from story.event_story import parsing_event_story
+from story.others import parsing_others
 
 if __name__ == '__main__':
     excels_dir = Path("Excels")
@@ -34,9 +35,12 @@ if __name__ == '__main__':
     messanger_groups = group_records(messanger_data, "CharacterId")
 
     # Parsing character momotalk story from scenario & messanger
+    categorized_group_ids = set()
     for character_scenario in character_list:
         character_output_dir = Path("CharacterScenario", f"{character_scenario['Id']}_{character_scenario['DevName']}")
-        parsing_character_story(scenario_groups, character_scenario["Id"], character_output_dir, character_name_map)
+        categorized_group_ids.update(
+            parsing_character_story(scenario_groups, character_scenario["Id"], character_output_dir, character_name_map)
+        )
     for character_messanger in character_list:
         character_output_toml = Path("CharacterMessanger", f"{character_messanger['Id']}_{character_messanger['DevName']}.toml")
         parsing_character_messanger(messanger_groups.get(character_messanger["Id"], []), character_messanger["Id"], character_output_toml)
@@ -45,15 +49,24 @@ if __name__ == '__main__':
     for valentine_character in valentine_data:
         valentine_char_data = get_character_by_id(character_data, valentine_character["CharacterId"])
         character_valentine_toml = Path("CharacterValentine", f"{valentine_char_data['Id']}_{valentine_char_data['DevName']}.toml")
-        parsing_character_valentine(
-            scenario_groups.get(valentine_character["ConditionScenarioGroupId"], []),
-            valentine_character["ConditionScenarioGroupId"],
-            character_valentine_toml,
-            character_name_map,
+        categorized_group_ids.update(
+            parsing_character_valentine(
+                scenario_groups.get(valentine_character["ConditionScenarioGroupId"], []),
+                valentine_character["ConditionScenarioGroupId"],
+                character_valentine_toml,
+                character_name_map,
+            )
         )
 
     # Parsing main story
-    parsing_main_story(scenario_mode_data, scenario_groups, Path("MainStory"), character_name_map)
+    categorized_group_ids.update(
+        parsing_main_story(scenario_mode_data, scenario_groups, Path("MainStory"), character_name_map)
+    )
 
     # Parsing event story
-    parsing_event_story(event_scenario_data, scenario_groups, Path("EventStory"), character_name_map)
+    categorized_group_ids.update(
+        parsing_event_story(event_scenario_data, scenario_groups, Path("EventStory"), character_name_map)
+    )
+
+    # Parsing uncategorized scenario scripts
+    parsing_others(scenario_groups, categorized_group_ids, Path("Others"), character_name_map)

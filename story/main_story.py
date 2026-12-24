@@ -28,12 +28,14 @@ def parsing_main_story(mode_data, scenario_groups: Dict[int, list], output_root:
 
     written_files = 0
     written_lines = 0
+    written_groups = set()
 
     def write_translations(mode_record: Dict[str, Any], group_id: int, translations: Dict[str, str]):
         nonlocal written_files, written_lines
         save_toml(output_file_for(mode_record, group_id), translations)
         written_files += 1
         written_lines += len(translations)
+        written_groups.add(group_id)
 
     for group_id, owners in referenced_owners.items():
         if group_id not in scenario_groups:
@@ -57,3 +59,4 @@ def parsing_main_story(mode_data, scenario_groups: Dict[int, list], output_root:
             write_translations(mode_record, group_id, translations)
 
     print(f"Main story: wrote {written_files} files, {written_lines} lines.")
+    return written_groups

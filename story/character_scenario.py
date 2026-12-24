@@ -20,15 +20,19 @@ def parsing_character_story(scenario_groups: Dict[int, list], character_id: int,
 
     if not grouped_translations:
         print("No valid entries found in the GroupId range.")
-        return
+        return set()
 
     text_output_dir.mkdir(parents=True, exist_ok=True)
 
     total_lines = 0
+    written_groups = set()
     for group_id, translations in grouped_translations.items():
         output_file = text_output_dir / f"{character_id}_{group_id}.toml"
         try:
             save_toml(output_file, translations)
             total_lines += len(translations)
+            written_groups.add(group_id)
         except IOError:
             print(f"Error: Could not write file for GroupId {group_id}: {output_file}")
+
+    return written_groups
